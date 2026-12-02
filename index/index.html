@@ -772,7 +772,7 @@ body.invite-scroll-lock { overflow: hidden; }
 </style>
 <section class="game-signup" aria-labelledby="game-signup-title">
   <h2 id="game-signup-title">Choose Your Games</h2>
-  <p>Add your name and nominate the games you'd like everyone to play.</p>
+  <p>Share your email so we can follow up, then nominate the games you'd like everyone to play.</p>
   <iframe
     src="https://docs.google.com/forms/d/e/1FAIpQLSeB3NUj-NDbjM1fLSvizdxCGtGdBppbiHupqBpYU0ofqgd2lQ/viewform?embedded=true"
     title="Game nominations sign-up form"
@@ -871,8 +871,6 @@ body.invite-scroll-lock { overflow: hidden; }
 
   let ctx = null, master = null, musicBus = null, sfxBus = null, reverb = null, noiseBuf = null;
   let musicOn = false, schedulerId = null, nextBarTime = 0, barIndex = 0;
-  const invitationOpened = () => !document.getElementById('invitation-screen') ||
-    document.getElementById('vis-container').classList.contains('is-open');
 
   const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -1128,14 +1126,15 @@ body.invite-scroll-lock { overflow: hidden; }
     });
   }
 
-  // If sound is on and the visitor interacts before opening (or the invite is already gone), start music on first gesture.
+  // Browsers require a user gesture before Web Audio can play.
   const firstGesture = (e) => {
-    if (e.target.closest && e.target.closest('#sound-toggle, #invitation-open')) return;
-    if (invitationOpened()) startMusic();
-    else return;
+    if (!enabled || (e.target.closest && e.target.closest('#sound-toggle'))) return;
+    startMusic();
     document.removeEventListener('pointerdown', firstGesture);
+    document.removeEventListener('keydown', firstGesture);
   };
   document.addEventListener('pointerdown', firstGesture);
+  document.addEventListener('keydown', firstGesture);
 
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
